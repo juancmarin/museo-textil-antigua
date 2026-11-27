@@ -52,12 +52,24 @@ $mutex_motivos = array(
 	border: none;
 	background: #2D2520;
 }
+.mutex-juguetico::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 100%;
+	width: 15vw;
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.9), transparent);
+	pointer-events: none;
+}
 /* Capa oscura detrás del panel */
 .mutex-juguetico-fondo {
 	position: fixed;
 	inset: 0;
 	z-index: 199;
 	background: rgba(0, 0, 0, 0.55);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
 	opacity: 0;
 	transition: opacity 0.4s ease;
 	pointer-events: none;
@@ -75,6 +87,9 @@ $mutex_motivos = array(
 	}
 	.mutex-juguetico--visible {
 		transform: translateY(0);
+	}
+	.mutex-juguetico::after {
+		display: none;
 	}
 }
 </style>
@@ -133,6 +148,7 @@ $mutex_motivos = array(
 	barra.setAttribute('tabindex', '0');
 	barra.setAttribute('aria-label', 'Abrir tejido digital');
 	barra.style.cursor = 'pointer';
+	barra.style.zIndex = '201';
 
 	function abrir() {
 		if (abierto) return;
