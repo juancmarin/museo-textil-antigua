@@ -689,6 +689,7 @@
   }
   var svg = document.getElementById('grid-svg');
   svg.addEventListener('pointerdown', function(e) {
+    closeAllPopovers();
     var hint = document.getElementById('canvas-hint');
     if (hint) hint.remove();
     saveUndo();
