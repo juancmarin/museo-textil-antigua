@@ -303,6 +303,18 @@
     opacity: 1;
   }
 
+  /* ——— Modo embedded (dentro de iframe en WordPress) ——— */
+  body.embedded .museum-bg,
+  body.embedded .bookmark {
+    display: none;
+  }
+  body.embedded .overlay {
+    left: 0;
+  }
+  body.embedded .overlay.collapsed {
+    transform: translateX(-100%);
+  }
+
   /* ——— Responsive mobile ——— */
   @media (max-width: 640px) {
     .bookmark {
@@ -865,13 +877,41 @@
     if (e.target.id === 'modal-share') document.getElementById('modal-share').hidden = true;
   });
 
+  // Modo embedded: detectar ?embedded=1
+  var params = new URLSearchParams(window.location.search);
+  var isEmbedded = params.get('embedded') === '1';
+
+  if (isEmbedded) {
+    document.body.classList.add('embedded');
+    document.getElementById('overlay').classList.remove('collapsed');
+  }
+
+  function postToHost(type, detail) {
+    if (!isEmbedded || !window.parent || window.parent === window) return;
+    window.parent.postMessage(
+      { type: type, detail: detail || null },
+      'https://museotextildeantigua.com'
+    );
+    // URL provisional mientras el dominio final no apunta al WP
+    window.parent.postMessage(
+      { type: type, detail: detail || null },
+      'https://1318869.us31.myftpupload.com'
+    );
+  }
+
   // Cerrar overlay
   document.getElementById('btn-close').addEventListener('click', function () {
     document.getElementById('overlay').classList.add('collapsed');
+    postToHost('juguetico:close-requested');
   });
   document.getElementById('bookmark').addEventListener('click', function () {
     document.getElementById('overlay').classList.remove('collapsed');
   });
+
+  // Avisar al host que el Juguetico esta listo
+  if (isEmbedded) {
+    postToHost('juguetico:ready');
+  }
 })();
 </script>
 </body>
