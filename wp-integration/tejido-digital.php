@@ -50,17 +50,7 @@ $mutex_motivos = array(
 	width: 100%;
 	height: 100%;
 	border: none;
-	background: #2D2520;
-}
-.mutex-juguetico::after {
-	content: '';
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 100%;
-	width: 15vw;
-	background: linear-gradient(to right, rgba(0, 0, 0, 0.9), transparent);
-	pointer-events: none;
+	background: #000;
 }
 /* Capa oscura detrás del panel */
 .mutex-juguetico-fondo {
@@ -87,9 +77,6 @@ $mutex_motivos = array(
 	}
 	.mutex-juguetico--visible {
 		transform: translateY(0);
-	}
-	.mutex-juguetico::after {
-		display: none;
 	}
 }
 </style>
