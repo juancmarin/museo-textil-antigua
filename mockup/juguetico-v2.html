@@ -908,8 +908,13 @@
     document.getElementById('overlay').classList.remove('collapsed');
   });
 
-  // Avisar al host que el Juguetico esta listo
+  // Escuchar mensajes del host
   if (isEmbedded) {
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'juguetico:open') {
+        document.getElementById('overlay').classList.remove('collapsed');
+      }
+    });
     postToHost('juguetico:ready');
   }
 })();

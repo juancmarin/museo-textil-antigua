@@ -143,6 +143,10 @@ $mutex_motivos = array(
 		envoltorio.setAttribute('aria-hidden', 'false');
 		barra.setAttribute('aria-expanded', 'true');
 
+		if (iframe && iframe.contentWindow) {
+			iframe.contentWindow.postMessage({ type: 'juguetico:open' }, ORIGENES_VALIDOS[0]);
+		}
+
 		document.dispatchEvent(new CustomEvent('mutex:panel-abierto'));
 
 		requestAnimationFrame(function () {
