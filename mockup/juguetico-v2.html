@@ -316,6 +316,16 @@
     letter-spacing: 0.02em;
     line-height: 1.5;
   }
+  .canvas-hint small {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--mid);
+    opacity: 0.45;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    max-width: 240px;
+  }
   .empty-toast {
     position: absolute;
     top: 50%;
@@ -545,7 +555,7 @@
   </div>
 
   <div class="canvas-area">
-    <div class="canvas-hint" id="canvas-hint"><span>Toca los rombos para crear tu diseño textil</span></div>
+    <div class="canvas-hint" id="canvas-hint"><span>¡Toca los rombos<br>para crear tu diseño textil!</span><small>Recuerda que después de crear tu diseño, podrás descargarlo o compartirlo.</small></div>
     <div class="empty-toast" id="empty-toast">Crea tu diseño primero para poder compartirlo o descargarlo.</div>
     <div class="canvas-wrap">
       <svg id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
