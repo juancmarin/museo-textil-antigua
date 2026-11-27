@@ -380,17 +380,6 @@
     .overlay.collapsed .side-btn {
       transform: translateX(0) scale(0.9);
     }
-    .canvas-area {
-      order: 1;
-      margin: 0;
-      flex: 1;
-      border-radius: 14px;
-    }
-    .frame__close {
-      top: 6px; right: 6px;
-    }
-  }
-  @media (max-width: 380px) {
     .sidebar {
       position: static;
       transform: none;
@@ -399,9 +388,22 @@
       justify-content: center;
       padding: 6px 0 2px;
       gap: 4px;
+      top: auto;
+      bottom: auto;
+      left: auto;
     }
     .side-btn {
       width: 36px; height: 36px;
+    }
+    .canvas-area {
+      order: 1;
+      margin: 0;
+      flex: 1;
+      min-height: 0;
+      border-radius: 14px;
+    }
+    .frame__close {
+      top: 6px; right: 6px;
     }
     .popover {
       left: auto;
