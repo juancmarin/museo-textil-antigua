@@ -1,0 +1,51 @@
+/**
+ * Panel del Juguetico (iframe overlay).
+ *
+ * En escritorio: overlay parcial a la izquierda, deja ver el sitio a la derecha.
+ * En móvil: overlay de ancho completo que sube desde abajo.
+ *
+ * @package MuTex
+ */
+
+/* ——— Contenedor del iframe ——— */
+.mutex-juguetico {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	left: var( --mutex-barra-ancho, 28px );
+	width: min( 72vw, calc( 100vh + 32px ) );
+	z-index: 200;
+	opacity: 0;
+	transform: translateX( -100% );
+	transition:
+		opacity 0.45s cubic-bezier( 0.16, 1, 0.3, 1 ),
+		transform 0.45s cubic-bezier( 0.16, 1, 0.3, 1 );
+	pointer-events: none;
+}
+
+.mutex-juguetico--visible {
+	opacity: 1;
+	transform: translateX( 0 );
+	pointer-events: auto;
+}
+
+.mutex-juguetico__iframe {
+	width: 100%;
+	height: 100%;
+	border: none;
+	background: #2D2520;
+}
+
+/* ——— Móvil ——— */
+@media ( max-width: 640px ) {
+	.mutex-juguetico {
+		left: 0;
+		right: 0;
+		width: auto;
+		transform: translateY( 100% );
+	}
+
+	.mutex-juguetico--visible {
+		transform: translateY( 0 );
+	}
+}
