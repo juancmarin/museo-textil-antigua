@@ -150,32 +150,36 @@
 
   /* Sidebar de 8 botones */
   .sidebar {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 6px;
     padding: 0;
-    z-index: 2;
+    z-index: 3;
   }
   .side-btn {
-    width: 32px; height: 32px;
-    background: transparent;
+    width: 44px; height: 44px;
+    background: #fff;
     border: none;
-    border-radius: 8px;
+    border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    color: var(--sacbe);
-    transition: background 0.15s;
+    color: #1a1a1a;
+    transition: background 0.15s, box-shadow 0.15s;
     position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
   }
-  .side-btn:hover { background: rgba(255,255,255,0.08); }
+  .side-btn:hover { background: #f0f0f0; }
   .side-btn.active {
     background: var(--achiote);
     color: #fff;
   }
   .side-btn svg { display: block; }
   .side-btn[data-open="true"] {
-    background: rgba(255,255,255,0.12);
+    background: #e8e8e8;
   }
 
   /* Canvas area */
@@ -185,7 +189,7 @@
     border-radius: 16px;
     display: block;
     position: relative;
-    margin-left: 4px;
+    margin-left: 0;
     overflow: hidden;
     transition: background 0.2s;
   }
@@ -206,7 +210,7 @@
   /* Popovers */
   .popover {
     position: absolute;
-    left: 52px;
+    left: 56px;
     background: #fff;
     border-radius: 12px;
     padding: 14px;
@@ -362,16 +366,6 @@
     .overlay.collapsed .side-btn {
       transform: translateX(0) scale(0.9);
     }
-    .sidebar {
-      flex-direction: row;
-      order: 2;
-      justify-content: center;
-      padding: 6px 0 2px;
-      gap: 2px;
-    }
-    .side-btn {
-      width: 36px; height: 36px;
-    }
     .canvas-area {
       order: 1;
       margin: 0;
@@ -380,6 +374,20 @@
     }
     .frame__close {
       top: 6px; right: 6px;
+    }
+  }
+  @media (max-width: 380px) {
+    .sidebar {
+      position: static;
+      transform: none;
+      flex-direction: row;
+      order: 2;
+      justify-content: center;
+      padding: 6px 0 2px;
+      gap: 4px;
+    }
+    .side-btn {
+      width: 36px; height: 36px;
     }
     .popover {
       left: auto;
