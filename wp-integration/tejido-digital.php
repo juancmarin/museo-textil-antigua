@@ -52,6 +52,20 @@ $mutex_motivos = array(
 	border: none;
 	background: #2D2520;
 }
+/* Capa oscura detrás del panel */
+.mutex-juguetico-fondo {
+	position: fixed;
+	inset: 0;
+	z-index: 199;
+	background: rgba(0, 0, 0, 0.55);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+	pointer-events: none;
+}
+.mutex-juguetico-fondo--visible {
+	opacity: 1;
+	pointer-events: auto;
+}
 @media (max-width: 640px) {
 	.mutex-juguetico {
 		left: 0;
@@ -110,6 +124,7 @@ $mutex_motivos = array(
 	var barra = document.querySelector('.mutex-barra');
 	var iframe = null;
 	var envoltorio = null;
+	var fondo = null;
 	var abierto = false;
 
 	if (!barra) return;
@@ -124,6 +139,11 @@ $mutex_motivos = array(
 		abierto = true;
 
 		if (!envoltorio) {
+			fondo = document.createElement('div');
+			fondo.className = 'mutex-juguetico-fondo';
+			fondo.addEventListener('click', cerrar);
+			document.body.appendChild(fondo);
+
 			envoltorio = document.createElement('div');
 			envoltorio.className = 'mutex-juguetico';
 			envoltorio.setAttribute('data-lenis-prevent', '');
@@ -151,6 +171,7 @@ $mutex_motivos = array(
 
 		requestAnimationFrame(function () {
 			envoltorio.classList.add('mutex-juguetico--visible');
+			fondo.classList.add('mutex-juguetico-fondo--visible');
 		});
 	}
 
@@ -159,6 +180,7 @@ $mutex_motivos = array(
 		abierto = false;
 
 		envoltorio.classList.remove('mutex-juguetico--visible');
+		if (fondo) fondo.classList.remove('mutex-juguetico-fondo--visible');
 		barra.setAttribute('aria-expanded', 'false');
 
 		document.dispatchEvent(new CustomEvent('mutex:panel-cerrado'));
