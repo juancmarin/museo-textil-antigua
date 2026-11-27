@@ -106,14 +106,16 @@
   /* Content choreography */
   .overlay .sidebar,
   .overlay .canvas-area,
-  .overlay .frame__close {
+  .overlay .frame__close,
+  .overlay .frame__share {
     transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     opacity: 1;
     transform: translateX(0);
   }
   .overlay.collapsed .sidebar,
   .overlay.collapsed .canvas-area,
-  .overlay.collapsed .frame__close {
+  .overlay.collapsed .frame__close,
+  .overlay.collapsed .frame__share {
     opacity: 0;
     transform: translateX(-30px);
     transition: opacity 0.15s ease, transform 0.2s ease;
@@ -138,10 +140,10 @@
   .overlay:not(.collapsed) .side-btn:nth-child(6) { transition-delay: 0.27s; }
   .overlay:not(.collapsed) .side-btn:nth-child(7) { transition-delay: 0.30s; }
   .overlay:not(.collapsed) .side-btn:nth-child(8) { transition-delay: 0.33s; }
-  .overlay:not(.collapsed) .side-btn:nth-child(9) { transition-delay: 0.36s; }
 
   /* Canvas area entrance */
   .overlay:not(.collapsed) .canvas-area { transition-delay: 0.1s; }
+  .overlay:not(.collapsed) .frame__share { transition-delay: 0.33s; }
   .overlay:not(.collapsed) .frame__close { transition-delay: 0.35s; }
 
   /* Botón cerrar — dentro del canvas */
@@ -159,6 +161,21 @@
     transition: background 0.2s, color 0.2s;
   }
   .frame__close:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
+
+  .frame__share {
+    position: absolute;
+    top: 10px;
+    right: 46px;
+    z-index: 4;
+    width: 28px; height: 28px;
+    background: rgba(45,37,32,0.55);
+    border: none;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(234,230,219,0.7);
+    transition: background 0.2s, color 0.2s;
+  }
+  .frame__share:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
 
   /* Sidebar de 8 botones */
   .sidebar {
@@ -353,7 +370,6 @@
       top: 0; bottom: 0; left: 0; right: 0;
       width: auto;
       z-index: 70;
-      flex-direction: column;
       padding: 12px 12px calc(8px + env(safe-area-inset-bottom, 0px));
       transform: translateY(0);
       transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -366,12 +382,14 @@
     }
     .overlay .sidebar,
     .overlay .canvas-area,
-    .overlay .frame__close {
+    .overlay .frame__close,
+    .overlay .frame__share {
       transform: translateY(0);
     }
     .overlay.collapsed .sidebar,
     .overlay.collapsed .canvas-area,
-    .overlay.collapsed .frame__close {
+    .overlay.collapsed .frame__close,
+    .overlay.collapsed .frame__share {
       transform: translateY(30px);
     }
     .overlay .side-btn {
@@ -381,22 +399,16 @@
       transform: translateX(0) scale(0.9);
     }
     .sidebar {
-      position: static;
-      transform: none;
-      flex-direction: row;
-      order: 2;
-      justify-content: center;
-      padding: 6px 0 2px;
+      left: 8px;
+      top: 12px;
+      bottom: 12px;
       gap: 4px;
-      top: auto;
-      bottom: auto;
-      left: auto;
+      padding: 0;
     }
     .side-btn {
-      width: 36px; height: 36px;
+      width: 34px; height: 34px;
     }
     .canvas-area {
-      order: 1;
       margin: 0;
       flex: 1;
       min-height: 0;
@@ -405,16 +417,14 @@
     .frame__close {
       top: 6px; right: 6px;
     }
-    .popover {
-      left: auto;
-      bottom: 52px;
-      top: auto !important;
+    .frame__share {
+      top: 6px; right: 40px;
     }
-    .popover::before {
-      left: 50%;
-      top: auto;
-      bottom: -6px;
-      transform: translateX(-50%) rotate(45deg);
+    .popover {
+      left: 52px;
+    }
+    .side-btn svg {
+      width: 16px; height: 16px;
     }
   }
 
@@ -489,39 +499,31 @@
 <div class="overlay" id="overlay">
 
   <div class="sidebar">
-    <!-- 1: color -->
+    <!-- Grupo 1: Crear -->
     <button class="side-btn" data-action="palette" aria-label="Color">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
     </button>
-    <!-- 3: zoom in -->
-    <button class="side-btn" data-action="zoomIn" aria-label="Zoom in">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m20 20-4-4"/><path d="M10.5 7.5v6"/><path d="M7.5 10.5h6"/></svg>
-    </button>
-    <!-- 4: zoom out -->
-    <button class="side-btn" data-action="zoomOut" aria-label="Zoom out">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m20 20-4-4"/><path d="M7.5 10.5h6"/></svg>
-    </button>
-    <!-- 4: deshacer -->
-    <button class="side-btn" data-action="undo" aria-label="Deshacer">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-    </button>
-    <!-- 5: limpiar -->
-    <button class="side-btn" data-action="clear" aria-label="Limpiar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-    </button>
-    <!-- 5: espejo H -->
     <button class="side-btn" data-action="mirrorH" aria-label="Espejo horizontal">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/><path d="M12 2v20"/></svg>
     </button>
-    <!-- 6: espejo V -->
     <button class="side-btn" data-action="mirrorV" aria-label="Espejo vertical">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/><path d="M2 12h20"/></svg>
     </button>
-    <!-- 7: compartir -->
-    <button class="side-btn" data-action="share" aria-label="Compartir">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    <!-- Grupo 2: Navegar / corregir -->
+    <button class="side-btn" data-action="zoomIn" aria-label="Zoom in">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m20 20-4-4"/><path d="M10.5 7.5v6"/><path d="M7.5 10.5h6"/></svg>
     </button>
-    <!-- 8: descargar -->
+    <button class="side-btn" data-action="zoomOut" aria-label="Zoom out">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m20 20-4-4"/><path d="M7.5 10.5h6"/></svg>
+    </button>
+    <button class="side-btn" data-action="undo" aria-label="Deshacer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+    </button>
+    <!-- Grupo 3: Destructivo -->
+    <button class="side-btn" data-action="clear" aria-label="Limpiar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    </button>
+    <!-- Grupo 4: Salida -->
     <button class="side-btn" data-action="download" aria-label="Descargar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     </button>
@@ -548,6 +550,9 @@
     <div class="canvas-wrap">
       <svg id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
+    <button class="frame__share" id="btn-share" data-action="share" aria-label="Compartir">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
     <button class="frame__close" id="btn-close" aria-label="Cerrar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
@@ -766,12 +771,6 @@
         if (isCanvasEmpty()) { showEmptyToast(); return; }
         return togglePop('pop-download', btn);
       }
-      if (act === 'share') {
-        if (isCanvasEmpty()) { showEmptyToast(); return; }
-        closeAllPopovers();
-        document.getElementById('modal-share').hidden = false;
-        return;
-      }
       closeAllPopovers();
       if (act === 'zoomIn' || act === 'zoomOut') {
         var levels = [1, 1.5, 2, 3];
@@ -929,6 +928,13 @@
       'https://1318869.us31.myftpupload.com'
     );
   }
+
+  // Compartir (botón junto al cierre)
+  document.getElementById('btn-share').addEventListener('click', function () {
+    if (isCanvasEmpty()) { showEmptyToast(); return; }
+    closeAllPopovers();
+    document.getElementById('modal-share').hidden = false;
+  });
 
   // Cerrar overlay
   document.getElementById('btn-close').addEventListener('click', function () {
