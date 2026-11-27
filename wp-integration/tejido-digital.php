@@ -32,7 +32,7 @@ $mutex_motivos = array(
 	top: 0;
 	bottom: 0;
 	left: var(--mutex-barra-ancho, 28px);
-	width: min(72vw, calc(100vh + 32px));
+	width: min(43vw, calc(60vh + 19px));
 	z-index: 200;
 	opacity: 0;
 	transform: translateX(-100%);
