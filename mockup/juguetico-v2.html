@@ -312,7 +312,9 @@
   .canvas-hint span {
     font-size: 15px;
     color: var(--mid);
-    opacity: 0.6;
+    /* Un punto más oscuro, a ojo de Juan el 30 de noviembre de 2026:
+       sobre el beige del lienzo el texto se leía demasiado apagado. */
+    opacity: 0.75;
     letter-spacing: 0.02em;
     line-height: 1.5;
   }
@@ -321,7 +323,7 @@
     margin-top: 10px;
     font-size: 11px;
     color: var(--mid);
-    opacity: 0.45;
+    opacity: 0.6;
     letter-spacing: 0.01em;
     line-height: 1.4;
     max-width: 240px;
