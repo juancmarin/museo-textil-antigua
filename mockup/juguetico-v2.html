@@ -364,6 +364,17 @@
   body.embedded .overlay.collapsed {
     transform: translateX(-100%);
   }
+  /* Compartir manda el diseño a la galería colectiva, y esa galería vive
+     aquí, en la landing, con su propia base de datos. Dentro del sitio del
+     museo no hay a dónde enviarlo: api/galeria lleva caída desde agosto y
+     el botón del formulario no tiene nada que lo escuche. Más vale no
+     ofrecerlo que ofrecerlo roto.
+     Se esconde sólo embebido: en la landing el botón sigue donde estaba.
+     Cuando la galería funcione, se quita esta regla y vuelve. */
+  body.embedded .frame__share,
+  body.embedded .modal {
+    display: none !important;
+  }
 
   /* ——— Responsive mobile ——— */
   @media (max-width: 640px) {
@@ -951,6 +962,17 @@
   if (isEmbedded) {
     document.body.classList.add('embedded');
     document.getElementById('overlay').classList.remove('collapsed');
+
+    // Embebido no hay compartir (ver la regla de body.embedded arriba), así
+    // que estos dos textos dejan de prometerlo.
+    var pista = document.querySelector('#canvas-hint small');
+    if (pista) {
+      pista.textContent = 'Recuerda que después de crear tu diseño, podrás descargarlo.';
+    }
+    var aviso = document.getElementById('empty-toast');
+    if (aviso) {
+      aviso.textContent = 'Crea tu diseño primero para poder descargarlo.';
+    }
   }
 
   function postToHost(type, detail) {
