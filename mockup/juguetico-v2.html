@@ -325,9 +325,20 @@
   }
 
 
+  /*
+   * Los colores llevan la misma forma que las herramientas: cuadrado de
+   * esquinas redondeadas. Redondos eran lo único del Juguetico con esa
+   * forma, y al lado de la columna de botones se leían como de otra
+   * caja de herramientas.
+   *
+   * Siguen siendo más grandes que un botón de la barra (56 contra 44):
+   * aquí lo que se elige es el color, y el color necesita superficie.
+   * El radio es el de ellos, no uno proporcional, para que la curva de
+   * la esquina sea la misma a simple vista.
+   */
   .swatch {
     width: 56px; height: 56px;
-    border-radius: 50%;
+    border-radius: 10px;
     border: 2px solid transparent;
     background: var(--sacbe);
     transition: transform 0.15s, border-color 0.15s;
