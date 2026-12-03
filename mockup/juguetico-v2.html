@@ -1240,8 +1240,17 @@
    * la ventana.
    */
   new ResizeObserver(function () {
-    fitGrid();
-    render();
+    /*
+     * Sólo se repinta si la rejilla cambió de verdad.
+     *
+     * El lienzo cambia de ancho durante media segundo entero cuando se
+     * recoge la introducción, y repintar los setecientos y pico rombos
+     * en cada cuadro de esa animación la dejaba a tirones. fitGrid()
+     * avisa cuando cambian las filas o las columnas, que es lo único
+     * que obliga a rehacer el dibujo; entre medias el SVG se adapta
+     * solo.
+     */
+    if (fitGrid()) render();
   }).observe(document.querySelector('.canvas-area'));
 
   // Paletas
