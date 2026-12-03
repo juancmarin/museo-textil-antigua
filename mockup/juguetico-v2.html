@@ -347,14 +347,23 @@
   }
   .swatch:hover { transform: translateY(-1px); }
   .swatch.active { border-color: var(--achiote); }
+  /*
+   * La muestra de tinta es un rombo, no un punto: es la figura con la
+   * que se teje, la misma que se pinta en el lienzo. Un círculo no
+   * dice nada de lo que va a pasar al tocar la rejilla.
+   *
+   * El rombo del tejido tiene las cuatro puntas iguales (ver
+   * diamondPts), así que este también. Mide 22 de punta a punta: así
+   * pesa en el botón lo que pesaba el punto de 18 que había antes.
+   */
   .swatch::after {
     content: '';
     position: absolute;
     top: 50%; left: 50%;
-    width: 18px; height: 18px;
+    width: 22px; height: 22px;
     transform: translate(-50%, -50%);
     background: #000;
-    border-radius: 50%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
   .dl-btn {
