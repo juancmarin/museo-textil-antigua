@@ -775,9 +775,14 @@
      el botón del formulario no tiene nada que lo escuche. Más vale no
      ofrecerlo que ofrecerlo roto.
      Se esconde sólo embebido: en la landing el botón sigue donde estaba.
-     Cuando la galería funcione, se quita esta regla y vuelve. */
+     Cuando la galería funcione, se quita esta regla y vuelve.
+
+     Va por el id de ese cuadro y no por la clase .modal, que es de
+     todos: escrita por clase, apagaba también el aviso de borrar, y
+     dentro del sitio la papelera se quedaba muda: preguntaba detrás de
+     un cuadro invisible que nadie podía contestar. */
   body.embedded .frame__share,
-  body.embedded .modal {
+  body.embedded #modal-share {
     display: none !important;
   }
 
