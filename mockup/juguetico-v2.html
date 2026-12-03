@@ -546,22 +546,54 @@
    * El botón que devuelve el tejido. Es la salida natural del texto:
    * se lee la introducción y se empieza, sin tener que buscar un aspa.
    */
+  /*
+   * El botón de empezar, con la hechura de los del museo.
+   *
+   * Es el mismo botón que el «Enviar» de Contacto, nodo 94:7448: caja
+   * crema con el texto a la izquierda y, pegada a la derecha, un
+   * cuadrado azul de 32 con la flecha dentro. Sin esquinas redondas y
+   * sin color de marca: aquí el naranja es el del tejido, y un botón
+   * naranja competía con lo que se va a dibujar.
+   *
+   * Las medidas vienen del tema (--mutex-campo-aire 18, la caja 32, el
+   * hueco 16, el texto a 14, EXPO -20). Van escritas y no heredadas
+   * porque el Juguetico se sirve desde otro dominio y no comparte hoja
+   * de estilos con el sitio.
+   */
   .intro-panel__cta {
     display: none;
+    gap: 16px;
+    align-items: center;
+    /* El texto va en columna flexible, que estira a lo ancho lo que
+       mete dentro. El botón del museo mide lo que mide su etiqueta, así
+       que aquí hay que decirlo. */
+    align-self: flex-start;
     margin-top: 26px;
-    padding: 13px 26px;
+    padding: 5px 5px 5px 18px;
     border: 0;
-    border-radius: 999px;
-    background: var(--achiote);
-    color: #FFF;
+    border-radius: 0;
+    background: var(--sacbe);
+    color: #000;
     font-family: inherit;
-    font-size: 15px;
-    font-variation-settings: 'EXPO' -40;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s;
+    font-size: 14px;
+    font-variation-settings: 'EXPO' -20;
+    transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .intro-panel__cta:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.08);
+  .intro-panel__cta::after {
+    content: "\2192";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: #849CAE;
+    color: var(--sacbe);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .intro-panel__cta:hover,
+  .intro-panel__cta:focus-visible {
+    background: #FFF;
   }
 
   /* Los controles de arriba, que sólo salen cuando el panel tapa el
@@ -669,7 +701,7 @@
   /* Aquí sí: el texto tapa el tejido, así que hace falta un botón que lo
      devuelva —el de abajo— y otro que traiga el texto de vuelta. */
   body.modo-completo .frame__info { display: flex; }
-  body.modo-completo .intro-panel__cta { display: inline-block; }
+  body.modo-completo .intro-panel__cta { display: inline-flex; }
 
   /* Compartir se corre para dejarle sitio al de información. */
   body.modo-completo .frame__share { right: 82px; }
