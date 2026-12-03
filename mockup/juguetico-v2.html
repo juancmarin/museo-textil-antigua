@@ -229,9 +229,18 @@
   .frame__share:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
 
   /* Sidebar de 8 botones */
+  /*
+   * Las herramientas van sobre el lienzo, cerca de su borde.
+   *
+   * Estaban a 70 del borde del panel, que son 62 de aire desde donde
+   * empieza el crema: embebido, con la franja del sitio al lado, se
+   * leían como flotando en medio. A 24 queda el mismo aire que deja la
+   * esquina redondeada del lienzo, y es lo que ya hacía el celular con
+   * sus 18.
+   */
   .sidebar {
     position: absolute;
-    left: 70px;
+    left: 24px;
     top: 20px;
     bottom: 20px;
     display: flex;
