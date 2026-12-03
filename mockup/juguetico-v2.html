@@ -1445,7 +1445,37 @@
   }
   document.getElementById('overlay').classList.add('overlay--con-intro');
 
+  /*
+   * EL TEJIDO NO SE MUEVE
+   *
+   * Abrir el texto son dos cosas a la vez: el panel crece aquí dentro y
+   * el sitio ensancha el iframe. No empiezan en el mismo cuadro —el
+   * aviso viaja por un mensaje— así que durante unas décimas el panel
+   * ya es ancho y el marco todavía no, y el tejido, que se reparte lo
+   * que sobra, se encoge y vuelve. Medido en vídeo: de 362 px a 267 y
+   * de vuelta en tres décimas. Eso es el pellizco que se veía.
+   *
+   * Así que antes de tocar nada se le fija al tejido el ancho que tiene
+   * en ese momento, y se le suelta cuando las dos animaciones han
+   * terminado. Entre medias puede pasar cualquier cosa con los anchos:
+   * el tejido ni se entera. De paso no se rehace la rejilla, que es lo
+   * que escucha los cambios de tamaño.
+   */
+  var areaTejido = document.querySelector('.canvas-area');
+  var sueltaTejido = null;
+
+  function congelarTejido() {
+    if (document.body.classList.contains('modo-completo')) return;
+
+    areaTejido.style.flex = '0 0 ' + Math.round(areaTejido.getBoundingClientRect().width) + 'px';
+    window.clearTimeout(sueltaTejido);
+    sueltaTejido = window.setTimeout(function () {
+      areaTejido.style.flex = '';
+    }, 900);
+  }
+
   function mostrarIntro(abierta) {
+    congelarTejido();
     intro.classList.toggle('intro-panel--cerrada', !abierta);
     document.getElementById('overlay').classList.toggle('overlay--con-intro', abierta);
     ['btn-info', 'btn-info-panel', 'intro-panel-tab'].forEach(function (id) {
