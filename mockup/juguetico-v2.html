@@ -41,6 +41,10 @@
      */
     --intro-ancho: 380px;
 
+    /* La pestaña vertical que abre y cierra el texto. Ocupa lo mismo
+       con el texto puesto y con el texto recogido. */
+    --intro-pestana: 26px;
+
     /*
      * El fondo del panel.
      *
@@ -422,12 +426,18 @@
     display: flex;
     flex: 0 0 auto;
     align-items: stretch;
-    width: var(--intro-ancho);
+
+    /*
+     * El texto y la pestaña, uno al lado del otro: el panel mide la
+     * suma. Midiendo sólo el texto, la pestaña se lo comía por dentro y
+     * el tejido no quedaba igual al abrir y cerrar.
+     */
+    width: calc(var(--intro-ancho) + var(--intro-pestana));
     color: var(--sacbe);
     transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .intro-panel--cerrada {
-    width: 26px;
+    width: var(--intro-pestana);
   }
 
   /*
@@ -443,7 +453,7 @@
    */
   body:not(.embedded):not(.modo-completo) .overlay--con-intro {
     width: min(
-      calc(min(43vw, 60vh + 19px) + var(--intro-ancho) + 26px),
+      calc(min(43vw, 60vh + 19px) + var(--intro-ancho)),
       calc(100vw - 28px)
     );
   }
@@ -545,7 +555,7 @@
   /* La pestaña vertical, entre el lienzo y el texto. */
   .intro-panel__tab {
     flex: 0 0 auto;
-    width: 26px;
+    width: var(--intro-pestana);
     display: flex;
     flex-direction: column;
     align-items: center;
