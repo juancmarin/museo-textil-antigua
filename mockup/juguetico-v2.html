@@ -495,6 +495,13 @@
     position: static;
   }
 
+  /* Encendido mientras el texto está delante, y se nota: sobre el panel
+     oscuro, un fondo apenas más claro no se distinguía del aspa. */
+  .intro-panel__controles .frame__info[aria-expanded="true"] {
+    background: var(--sacbe);
+    color: var(--dark);
+  }
+
   /* La pestaña vertical, entre el lienzo y el texto. */
   .intro-panel__tab {
     flex: 0 0 auto;
