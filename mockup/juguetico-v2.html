@@ -935,6 +935,22 @@
     outline: none;
     border-color: var(--achiote);
   }
+  /*
+   * LOS DOS BOTONES DEL AVISO DE BORRAR
+   *
+   * En una fila y del mismo ancho, con el de cancelar primero: es el
+   * que no rompe nada, y es donde se posa el dedo que dudó.
+   */
+  .modal__botones {
+    display: flex;
+    gap: 10px;
+  }
+  .modal__botones .modal__submit {
+    width: auto;
+    flex: 1 1 0;
+  }
+
+
   .modal__submit {
     width: 100%;
     padding: 0.85rem;
@@ -951,6 +967,23 @@
     cursor: pointer;
     transition: filter 0.15s ease;
     margin-bottom: 0;
+  }
+
+  /*
+   * El de cancelar no se pinta de naranja: sólo uno de los dos manda, y
+   * aquí manda el que deja el tejido como está.
+   *
+   * Va después de .modal__submit a propósito. Las dos reglas pesan lo
+   * mismo, así que gana la última: puesta antes, el naranja de arriba
+   * le pisaba el fondo y los dos botones salían iguales.
+   */
+  .modal__submit--alt {
+    background: transparent;
+    border: 1px solid rgba(0,0,0,0.35);
+    color: #000;
+  }
+  .modal__submit--alt:hover {
+    background: rgba(0,0,0,0.06);
   }
   .modal__submit:hover {
     filter: brightness(0.94);
@@ -1080,6 +1113,27 @@
 </div>
 
 <!-- Modal compartir -->
+<!--
+  EL AVISO DE BORRAR
+
+  Antes esto lo preguntaba el navegador con confirm(). Dentro del sitio
+  del museo, ese aviso anunciaba «An embedded page at
+  museo-textil-antigua.vercel.app says» y ofrecía Cancel y OK en inglés:
+  el nombre del alojamiento a la vista y dos botones en otro idioma.
+  Nada de eso se puede cambiar desde la página, así que la pregunta se
+  hace aquí, con la letra y los colores del museo.
+-->
+<div class="modal" id="modal-borrar" hidden>
+  <div class="modal__box">
+    <h3>¿Borrar todo el diseño?</h3>
+    <p class="intro">El tejido se vacía y empiezas de nuevo. Si te arrepientes, el botón de deshacer lo devuelve.</p>
+    <div class="modal__botones">
+      <button class="modal__submit modal__submit--alt" id="borrar-no">Cancelar</button>
+      <button class="modal__submit" id="borrar-si">Borrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="modal-share" hidden>
   <div class="modal__box">
     <button class="modal__close" id="modal-share-close">
@@ -1321,7 +1375,7 @@
         return;
       }
       if (act === 'clear') {
-        if (confirm('¿Borrar todo el diseño?')) { saveUndo(); makeGrid(); render(); }
+        preguntarBorrar();
         return;
       }
       if (act === 'mirrorH') {
@@ -1453,6 +1507,46 @@
       closeAllPopovers();
     };
     img.src = url;
+  });
+
+  /*
+   * EL AVISO DE BORRAR
+   *
+   * Abrir deja el foco en Cancelar, que es la salida sin consecuencias,
+   * y cerrar lo devuelve a la papelera, de donde vino. Escape y el
+   * clic fuera cancelan, como en el resto del Juguetico.
+   */
+  var avisoBorrar = document.getElementById('modal-borrar');
+  var volverA = null;
+
+  function preguntarBorrar() {
+    closeAllPopovers();
+    volverA = document.activeElement;
+    avisoBorrar.hidden = false;
+    document.getElementById('borrar-no').focus();
+  }
+
+  function cerrarAvisoBorrar() {
+    avisoBorrar.hidden = true;
+    if (volverA && volverA.focus) volverA.focus();
+    volverA = null;
+  }
+
+  document.getElementById('borrar-no').addEventListener('click', cerrarAvisoBorrar);
+
+  document.getElementById('borrar-si').addEventListener('click', function () {
+    saveUndo();
+    makeGrid();
+    render();
+    cerrarAvisoBorrar();
+  });
+
+  avisoBorrar.addEventListener('click', function (e) {
+    if (e.target === avisoBorrar) cerrarAvisoBorrar();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !avisoBorrar.hidden) cerrarAvisoBorrar();
   });
 
   // Cerrar modal
