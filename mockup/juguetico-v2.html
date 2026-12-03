@@ -444,10 +444,19 @@
     width: calc(var(--intro-ancho) + var(--intro-pestana));
     overflow: hidden;
     color: var(--sacbe);
+
+    /* Al abrir, el hueco se hace primero y el texto entra después. */
     transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
+
+  /*
+   * Al cerrar, en cambio, primero se va el texto y sólo entonces se
+   * recoge el panel: así no se le ve nunca cortado por el borde.
+   * Los 0,18 de espera son lo que tarda en apagarse.
+   */
   .intro-panel--cerrada {
     width: var(--intro-pestana);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
   }
 
   /*
@@ -497,14 +506,15 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     opacity: 1;
-    transition: opacity 0.3s ease;
+
+    /* Entra cuando el hueco ya está hecho. */
+    transition: opacity 0.3s ease 0.28s;
   }
   .intro-panel--cerrada .intro-panel__texto {
     opacity: 0;
     pointer-events: none;
 
-    /* Se apaga pronto: lo que queda del medio segundo es el panel
-       recogiéndose, ya sin nada que mirar dentro. */
+    /* Y se va el primero, antes de que nada se mueva. */
     transition: opacity 0.18s ease;
   }
 
