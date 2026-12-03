@@ -869,6 +869,28 @@
     body.modo-completo .frame__share {
       top: 6px; right: 74px;
     }
+
+    /*
+     * Y LA PAREJA DEL TEXTO, EN EL MISMO SITIO QUE LA DEL MARCO.
+     *
+     * Son dos parejas de botones, no una: con el texto delante mandan
+     * los suyos, porque los del marco quedan debajo. Para quien mira,
+     * en cambio, la «i» y el aspa son dos botones que siguen ahí
+     * mientras el texto va y viene, así que no pueden moverse ni un
+     * píxel al cambiar el relevo.
+     *
+     * Los del marco cuelgan del lienzo, que vive dentro del aire del
+     * overlay; el texto lo tapa de borde a borde y se salta ese aire.
+     * De ahí los 18: los 12 del aire más los 6 del marco. Y el hueco
+     * de 6, el mismo paso de ellos. Medido: antes caían en 10/10 con
+     * hueco de 8, y se veía el brinco.
+     */
+    body.modo-completo .intro-panel__controles {
+      top: 18px;
+      right: 18px;
+      gap: 6px;
+    }
+
     body.modo-completo .popover {
       left: 62px;
     }
@@ -1604,21 +1626,87 @@
 
   // ——— La introducción ———
   //
-  // Se abre con el juguetico, siempre: es lo primero que cuenta qué es
-  // esto. Se quita con el botón de información o con la pestaña, y los
-  // dos la traen de vuelta.
+  // Con el texto al lado del tejido, el juguetico abre contando qué es
+  // esto. Donde el texto lo tapa entero —el celular— abre con el tejido
+  // y el texto espera detrás de la «i». Se quita con el botón de
+  // información o con la pestaña, y los dos lo traen de vuelta.
   var intro = document.getElementById('intro-panel');
   var btnInfo = document.getElementById('btn-info');
+
+  /*
+   * Las clases y los avisos de la introducción, sin tocar el tejido.
+   *
+   * Es la mitad de «mostrarIntro»: la que puede correr antes de que el
+   * resto del guion esté en pie, que es cuando se decide el modo.
+   */
+  function ponerIntro(abierta) {
+    intro.classList.toggle('intro-panel--cerrada', !abierta);
+    document.getElementById('overlay').classList.toggle('overlay--con-intro', abierta);
+    ['btn-info', 'btn-info-panel', 'intro-panel-tab'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    });
+
+    /*
+     * Y se le dice a quien nos embebe, que es quien manda en nuestro
+     * ancho: con el texto al lado del tejido necesitamos más sitio del
+     * que ocupa el juguetico solo. El sitio del museo lo escucha en
+     * assets/js/juguetico.js y ensancha su panel mientras dure.
+     */
+    postToHost(abierta ? 'juguetico:intro-abierta' : 'juguetico:intro-cerrada');
+  }
 
   /*
    * El modo completo —el texto tapando el juguetico— no se decide por el
    * ancho propio: embebido, ese ancho lo mueve el sitio al enseñar y
    * recoger la introducción. Lo dice quien nos embebe, y suelto lo mira
    * el juguetico en su propia ventana.
+   *
+   * EN CELULAR SE ABRE JUGANDO, NO LEYENDO
+   *
+   * Con el texto delante de todo, la primera pantalla del teléfono era
+   * un folio: para llegar al tejido había que leerlo entero o buscar el
+   * aspa. Así que en cuanto se sabe que estamos ahí, la introducción se
+   * aparta y queda detrás de la «i».
+   *
+   * Sólo la primera vez, y sin animación: no es algo que se cierre a la
+   * vista, es cómo arranca. Después, si alguien la abre, se queda
+   * abierta aunque el modo vuelva a fijarse.
    */
+  var modoDecidido = false;
+
   function fijarModo(completo) {
     document.body.classList.toggle('modo-completo', !!completo);
+
+    if (modoDecidido) {
+      return;
+    }
+
+    modoDecidido = true;
+
+    if (!completo) {
+      return;
+    }
+
+    intro.style.transition = 'none';
+    ponerIntro(false);
+
+    // Dos cuadros quietos y se le devuelve el movimiento: uno solo no
+    // basta, el navegador aún no ha pintado el estado nuevo.
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        intro.style.transition = '';
+      });
+    });
   }
+
+  /*
+   * El estado de partida: la introducción abierta. Va antes de fijar el
+   * modo, porque fijarlo puede cerrarla —en celular— y entonces esta
+   * clase la dejaría a medias: el marco creyendo que hay texto al lado
+   * y el texto apartado.
+   */
+  document.getElementById('overlay').classList.add('overlay--con-intro');
 
   if (!isEmbedded) {
     var pantallaChica = window.matchMedia('(max-width: 759px)');
@@ -1627,7 +1715,6 @@
       fijarModo(e.matches);
     });
   }
-  document.getElementById('overlay').classList.add('overlay--con-intro');
 
   /*
    * EL TEJIDO NO SE MUEVE
@@ -1660,20 +1747,7 @@
 
   function mostrarIntro(abierta) {
     congelarTejido();
-    intro.classList.toggle('intro-panel--cerrada', !abierta);
-    document.getElementById('overlay').classList.toggle('overlay--con-intro', abierta);
-    ['btn-info', 'btn-info-panel', 'intro-panel-tab'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.setAttribute('aria-expanded', abierta ? 'true' : 'false');
-    });
-
-    /*
-     * Y se le dice a quien nos embebe, que es quien manda en nuestro
-     * ancho: con el texto al lado del tejido necesitamos más sitio del
-     * que ocupa el juguetico solo. El sitio del museo lo escucha en
-     * assets/js/juguetico.js y ensancha su panel mientras dure.
-     */
-    postToHost(abierta ? 'juguetico:intro-abierta' : 'juguetico:intro-cerrada');
+    ponerIntro(abierta);
   }
 
   function alternarIntro() {
@@ -1699,7 +1773,10 @@
   document.getElementById('btn-close-panel').addEventListener('click', cerrarTodo);
   document.getElementById('bookmark').addEventListener('click', function () {
     document.getElementById('overlay').classList.remove('collapsed');
-    mostrarIntro(true);
+
+    // Abre como abre la primera vez: con el texto donde cabe al lado
+    // del tejido, y con el tejido solo donde lo taparía.
+    mostrarIntro(!document.body.classList.contains('modo-completo'));
   });
 
   // Escuchar mensajes del host
