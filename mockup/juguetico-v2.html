@@ -442,6 +442,7 @@
      * el tejido no quedaba igual al abrir y cerrar.
      */
     width: calc(var(--intro-ancho) + var(--intro-pestana));
+    overflow: hidden;
     color: var(--sacbe);
     transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -476,8 +477,18 @@
    * queda fuera del alcance del scroll. Con safe, en ese caso se alinea
    * al principio y se puede leer entero.
    */
+  /*
+   * El texto conserva su ancho mientras el panel se recoge.
+   *
+   * Siendo un elemento flexible, al encoger el panel se dejaba
+   * estrujar: durante medio segundo las líneas se recomponían en cada
+   * cuadro, las palabras saltaban de renglón y parecía que el texto se
+   * retorcía. Con flex: 0 0 se queda como está y el panel lo va
+   * tapando, que es lo que se espera de algo que se cierra.
+   */
   .intro-panel__texto {
     display: flex;
+    flex: 0 0 var(--intro-ancho);
     flex-direction: column;
     justify-content: center;
     justify-content: safe center;
@@ -486,11 +497,15 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     opacity: 1;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
   }
   .intro-panel--cerrada .intro-panel__texto {
     opacity: 0;
     pointer-events: none;
+
+    /* Se apaga pronto: lo que queda del medio segundo es el panel
+       recogiéndose, ya sin nada que mirar dentro. */
+    transition: opacity 0.18s ease;
   }
 
   /*
@@ -650,6 +665,7 @@
   body.modo-completo .frame__share { right: 82px; }
 
   body.modo-completo .intro-panel__texto {
+    flex: 1 1 auto;
     width: auto;
     padding: 52px 22px 22px;
   }
