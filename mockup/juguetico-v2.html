@@ -432,13 +432,11 @@
    * manda quien lo embebe— y a ese ancho la introducción ya va delante
    * del lienzo, no al lado.
    */
-  @media (min-width: 760px) {
-    body:not(.embedded) .overlay--con-intro {
-      width: min(
-        calc(min(43vw, 60vh + 19px) + var(--intro-ancho) + 26px),
-        calc(100vw - 28px)
-      );
-    }
+  body:not(.embedded):not(.modo-completo) .overlay--con-intro {
+    width: min(
+      calc(min(43vw, 60vh + 19px) + var(--intro-ancho) + 26px),
+      calc(100vw - 28px)
+    );
   }
 
   .intro-panel__texto {
@@ -568,47 +566,58 @@
   }
 
   /*
-   * Celular: el texto tapa el juguetico entero.
+   * MODO COMPLETO: el texto tapa el juguetico entero.
    *
    * De la herramienta sólo quedan arriba a la derecha los dos botones,
    * información y cerrar, y van en el propio panel porque los del marco
    * se quedan debajo. El de información se ve encendido mientras el
    * texto está delante.
    *
-   * El umbral es 760 y no 900 porque de ahí para arriba ya cabe la
-   * columna al lado del tejido: embebido en el sitio del museo, el panel
-   * se ensancha al mostrar el texto, y entonces hay sitio de sobra.
+   * POR QUÉ UNA CLASE Y NO UNA MEDIA QUERY
+   *
+   * Medir el ancho propio no sirve embebido: el panel del sitio crece al
+   * enseñar el texto y encoge al recogerlo, así que el juguetico se
+   * creía en celular cada vez que alguien cerraba la introducción, y
+   * sacaba el botón de información en un escritorio.
+   *
+   * Quien sabe de verdad en qué pantalla estamos es quien nos embebe, y
+   * nos lo dice con «juguetico:modo». Suelto, sin nadie encima, la clase
+   * se la pone el propio juguetico mirando su ventana, que ahí sí es la
+   * de la persona.
    */
-  @media (max-width: 759px) {
-    .intro-panel {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      background: var(--panel-bg);
-      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .intro-panel--cerrada { width: auto; }
-    .intro-panel__tab { display: none; }
-    .intro-panel__controles { display: flex; }
-
-    /* Aquí sí: el texto tapa el tejido, así que hace falta un botón que
-       lo devuelva —el de abajo— y otro que traiga el texto de vuelta. */
-    .frame__info { display: flex; }
-    .intro-panel__cta { display: inline-block; }
-
-    /* Compartir se corre para dejarle sitio al de información. */
-    .frame__share { right: 82px; }
-    .intro-panel__texto {
-      width: auto;
-      padding: 52px 22px 22px;
-    }
-    .intro-panel--cerrada {
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-    }
-    .intro-panel--cerrada .intro-panel__texto { opacity: 1; }
+  body.modo-completo {
+    --intro-ancho: auto;
   }
+
+  body.modo-completo .intro-panel {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    background: var(--panel-bg);
+    transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  body.modo-completo .intro-panel--cerrada { width: auto; }
+  body.modo-completo .intro-panel__tab { display: none; }
+  body.modo-completo .intro-panel__controles { display: flex; }
+
+  /* Aquí sí: el texto tapa el tejido, así que hace falta un botón que lo
+     devuelva —el de abajo— y otro que traiga el texto de vuelta. */
+  body.modo-completo .frame__info { display: flex; }
+  body.modo-completo .intro-panel__cta { display: inline-block; }
+
+  /* Compartir se corre para dejarle sitio al de información. */
+  body.modo-completo .frame__share { right: 82px; }
+
+  body.modo-completo .intro-panel__texto {
+    width: auto;
+    padding: 52px 22px 22px;
+  }
+  body.modo-completo .intro-panel--cerrada {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+  }
+  body.modo-completo .intro-panel--cerrada .intro-panel__texto { opacity: 1; }
 
   /* ——— Modo embedded (dentro de iframe en WordPress) ——— */
   body.embedded {
@@ -1318,6 +1327,24 @@
   // dos la traen de vuelta.
   var intro = document.getElementById('intro-panel');
   var btnInfo = document.getElementById('btn-info');
+
+  /*
+   * El modo completo —el texto tapando el juguetico— no se decide por el
+   * ancho propio: embebido, ese ancho lo mueve el sitio al enseñar y
+   * recoger la introducción. Lo dice quien nos embebe, y suelto lo mira
+   * el juguetico en su propia ventana.
+   */
+  function fijarModo(completo) {
+    document.body.classList.toggle('modo-completo', !!completo);
+  }
+
+  if (!isEmbedded) {
+    var pantallaChica = window.matchMedia('(max-width: 759px)');
+    fijarModo(pantallaChica.matches);
+    pantallaChica.addEventListener('change', function (e) {
+      fijarModo(e.matches);
+    });
+  }
   document.getElementById('overlay').classList.add('overlay--con-intro');
 
   function mostrarIntro(abierta) {
@@ -1366,6 +1393,11 @@
   // Escuchar mensajes del host
   if (isEmbedded) {
     window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'juguetico:modo') {
+        fijarModo(e.data.detail && e.data.detail.completo);
+        return;
+      }
+
       if (e.data && e.data.type === 'juguetico:open') {
         document.getElementById('overlay').classList.remove('collapsed');
         mostrarIntro(true);
