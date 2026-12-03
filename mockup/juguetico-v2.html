@@ -561,15 +561,15 @@
    * de estilos con el sitio.
    */
   .intro-panel__cta {
+    position: relative;
     display: none;
-    gap: 16px;
     align-items: center;
-    /* El texto va en columna flexible, que estira a lo ancho lo que
-       mete dentro. El botón del museo mide lo que mide su etiqueta, así
-       que aquí hay que decirlo. */
-    align-self: flex-start;
+    justify-content: center;
+    min-height: 42px;
     margin-top: 26px;
-    padding: 5px 5px 5px 18px;
+    /* Sitio a los lados para que el texto centrado nunca toque la
+       flecha: lo que ocupa ella, más su aire. */
+    padding: 5px 53px;
     border: 0;
     border-radius: 0;
     background: var(--sacbe);
@@ -579,8 +579,18 @@
     font-variation-settings: 'EXPO' -20;
     transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
+
+  /*
+   * La flecha va suelta, pegada al borde derecho, y no en la fila del
+   * texto: así el texto se centra en el ancho entero del botón y no en
+   * lo que la flecha le deja. Es la diferencia entre un rótulo
+   * centrado y uno que parece centrado y no lo está.
+   */
   .intro-panel__cta::after {
     content: "\2192";
+    position: absolute;
+    top: 5px;
+    right: 5px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -701,7 +711,9 @@
   /* Aquí sí: el texto tapa el tejido, así que hace falta un botón que lo
      devuelva —el de abajo— y otro que traiga el texto de vuelta. */
   body.modo-completo .frame__info { display: flex; }
-  body.modo-completo .intro-panel__cta { display: inline-flex; }
+  /* De lado a lado del texto: el padre es una columna flexible y lo
+     estira solo. */
+  body.modo-completo .intro-panel__cta { display: flex; }
 
   /* Compartir se corre para dejarle sitio al de información. */
   body.modo-completo .frame__share { right: 82px; }
