@@ -544,11 +544,27 @@
     font-size: 12px;
     letter-spacing: 0.06em;
   }
+
+  /*
+   * La pestaña dice lo que va a hacer, no dónde estamos: con el texto
+   * delante dice «Cerrar», y con el tejido solo, «Ver introducción».
+   *
+   * Las dos etiquetas van escritas en el marcado y el CSS enseña la que
+   * toca. Así no hay un guion inventando palabras, que es lo que haría
+   * falta traducir el día que el sitio hable en inglés.
+   */
+  .intro-panel__tab-texto--cerrada { display: none; }
+  .intro-panel--cerrada .intro-panel__tab-texto--abierta { display: none; }
+  .intro-panel--cerrada .intro-panel__tab-texto--cerrada { display: block; }
+
+  /* Y la flecha apunta a donde va el panel: a la izquierda para
+     recogerse, a la derecha para salir. */
   .intro-panel__tab-flecha {
+    transform: rotate(180deg);
     transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .intro-panel--cerrada .intro-panel__tab-flecha {
-    transform: rotate(180deg);
+    transform: none;
   }
 
   /*
@@ -880,7 +896,8 @@
   <aside class="intro-panel" id="intro-panel" aria-labelledby="intro-panel-titulo">
 
     <button class="intro-panel__tab" id="intro-panel-tab" aria-expanded="true" aria-controls="intro-panel">
-      <span class="intro-panel__tab-texto">Ver introducción</span>
+      <span class="intro-panel__tab-texto intro-panel__tab-texto--abierta">Cerrar</span>
+      <span class="intro-panel__tab-texto intro-panel__tab-texto--cerrada">Ver introducción</span>
       <svg class="intro-panel__tab-flecha" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
 
