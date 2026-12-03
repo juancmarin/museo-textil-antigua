@@ -442,12 +442,20 @@
     pointer-events: none;
   }
 
+  /*
+   * En EXPO 0, el neutro del eje, no en -100.
+   *
+   * El -100 es el extremo expuesto de Exposure y engorda el trazo hasta
+   * parecer una negrita, que no es lo que pide un título de museo. En el
+   * neutro el serif conserva su contraste y las mayúsculas se leen
+   * anchas sin pesar.
+   */
   .intro-panel__titulo {
     margin: 0 0 22px;
     font-size: clamp(26px, 3.4vw, 40px);
     line-height: 1.02;
     font-weight: 400;
-    font-variation-settings: 'EXPO' -100;
+    font-variation-settings: 'EXPO' 0;
     text-transform: uppercase;
   }
   .intro-panel__texto p {
