@@ -164,8 +164,16 @@
   }
   .frame__close:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
 
-  /* Mismo molde que el aspa: son los dos controles del marco. */
+  /*
+   * Mismo molde que el aspa.
+   *
+   * Sólo existe donde el texto tapa el juguetico entero, que es donde
+   * hace falta algo que lo traiga de vuelta. Con el texto al lado del
+   * tejido, ese papel ya lo hace la pestaña vertical, y dos controles
+   * para lo mismo sobran. Lo enciende la media query del final.
+   */
   .frame__info {
+    display: none;
     position: absolute;
     top: 10px;
     right: 46px;
@@ -184,7 +192,7 @@
   .frame__share {
     position: absolute;
     top: 10px;
-    right: 82px;
+    right: 46px;
     z-index: 4;
     width: 28px; height: 28px;
     background: rgba(45,37,32,0.55);
@@ -456,6 +464,7 @@
    * se lee la introducción y se empieza, sin tener que buscar un aspa.
    */
   .intro-panel__cta {
+    display: none;
     margin-top: 26px;
     padding: 13px 26px;
     border: 0;
@@ -539,6 +548,14 @@
     .intro-panel--cerrada { width: auto; }
     .intro-panel__tab { display: none; }
     .intro-panel__controles { display: flex; }
+
+    /* Aquí sí: el texto tapa el tejido, así que hace falta un botón que
+       lo devuelva —el de abajo— y otro que traiga el texto de vuelta. */
+    .frame__info { display: flex; }
+    .intro-panel__cta { display: inline-block; }
+
+    /* Compartir se corre para dejarle sitio al de información. */
+    .frame__share { right: 82px; }
     .intro-panel__texto {
       width: auto;
       padding: 52px 22px 22px;
