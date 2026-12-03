@@ -1789,7 +1789,11 @@
 
       if (e.data && e.data.type === 'juguetico:open') {
         document.getElementById('overlay').classList.remove('collapsed');
-        mostrarIntro(true);
+
+        // Con el texto al lado del tejido se abre leyendo; donde lo
+        // taparía entero —el celular— se abre jugando. El modo llega
+        // en el mensaje anterior a éste, así que aquí ya se sabe.
+        mostrarIntro(!document.body.classList.contains('modo-completo'));
       }
     });
     postToHost('juguetico:ready');
