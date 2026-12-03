@@ -31,6 +31,16 @@
     --paint-fg: #000000;
     /* Lo que mide la introducción cuando va en columna. */
     --intro-ancho: min(380px, 34vw);
+
+    /*
+     * El fondo del panel.
+     *
+     * Negro puro, el mismo de la franja «Tejido digital» del sitio del
+     * museo: embebido, la franja y el panel se tocan, y dos oscuros que
+     * no son el mismo se leen como un error de impresión. El --dark de
+     * aquí, que tira a marrón, se queda para el texto y los controles.
+     */
+    --panel-bg: #000000;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -65,11 +75,13 @@
   }
 
   /* Bookmark vertical (WordPress lo renderizaría) */
+  /* La franja que simula la del sitio del museo: el mismo negro que allá,
+     para que el mockup no mienta sobre cómo se verán juntas. */
   .bookmark {
     position: fixed;
     left: 0; top: 0; bottom: 0;
     width: 28px;
-    background: var(--dark);
+    background: var(--panel-bg);
     z-index: 60;
     display: flex; align-items: center; justify-content: center;
   }
@@ -89,7 +101,7 @@
     position: fixed;
     top: 0; bottom: 0; left: 28px;
     width: min(43vw, calc(60vh + 19px));
-    background: var(--dark);
+    background: var(--panel-bg);
     z-index: 50;
     display: flex;
     align-items: stretch;
@@ -556,7 +568,7 @@
       position: absolute;
       inset: 0;
       width: auto;
-      background: var(--dark);
+      background: var(--panel-bg);
       transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .intro-panel--cerrada { width: auto; }
