@@ -439,9 +439,22 @@
     );
   }
 
+  /*
+   * El texto va centrado en el alto del panel.
+   *
+   * El «safe» del justify-content es lo que lo hace seguro: cuando el
+   * texto es más alto que el panel —una ventana baja, o el celular— un
+   * centrado normal reparte el sobrante arriba y abajo, y lo de arriba
+   * queda fuera del alcance del scroll. Con safe, en ese caso se alinea
+   * al principio y se puede leer entero.
+   */
   .intro-panel__texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
     width: var(--intro-ancho);
-    padding: 52px 26px 26px 22px;
+    padding: 26px 26px 26px 22px;
     overflow-y: auto;
     overscroll-behavior: contain;
     opacity: 1;
