@@ -29,6 +29,8 @@
     --cian:    #009EE2;
     --paint-bg: var(--sacbe);
     --paint-fg: #000000;
+    /* Lo que mide la introducción cuando va en columna. */
+    --intro-ancho: min(380px, 34vw);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -162,10 +164,27 @@
   }
   .frame__close:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
 
-  .frame__share {
+  /* Mismo molde que el aspa: son los dos controles del marco. */
+  .frame__info {
     position: absolute;
     top: 10px;
     right: 46px;
+    z-index: 4;
+    width: 28px; height: 28px;
+    background: rgba(45,37,32,0.55);
+    border: none;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(234,230,219,0.7);
+    transition: background 0.2s, color 0.2s;
+  }
+  .frame__info:hover { background: rgba(45,37,32,0.85); color: var(--sacbe); }
+  .frame__info[aria-expanded="true"] { background: rgba(45,37,32,0.85); color: var(--sacbe); }
+
+  .frame__share {
+    position: absolute;
+    top: 10px;
+    right: 82px;
     z-index: 4;
     width: 28px; height: 28px;
     background: rgba(45,37,32,0.55);
@@ -348,6 +367,146 @@
   }
   .empty-toast.show {
     opacity: 1;
+  }
+
+  /* ———————————————————————————————————————————————————————————
+     La introducción
+
+     Se abre con el juguetico, y toma una de dos formas según el sitio
+     que haya:
+
+     ANCHO (la landing a pantalla completa, o un iframe de 900 px para
+     arriba): columna a la derecha del lienzo, con la pestaña vertical
+     entre los dos, como está dibujado.
+
+     ESTRECHO (el juguetico embebido en el sitio del museo, que ocupa
+     43vw de la ventana, y el celular): una capa sobre el lienzo. A ese
+     ancho una columna de texto al lado del tejido no se lee, así que el
+     texto se pone delante y se quita con el botón de información.
+
+     El ancho se mide contra el documento del juguetico, que dentro de un
+     iframe es el propio iframe: la pieza sabe cuánto sitio tiene sin
+     preguntarle nada a quien la embebe.
+     ——————————————————————————————————————————————————————————— */
+  .intro-panel {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    width: var(--intro-ancho);
+    color: var(--sacbe);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .intro-panel--cerrada {
+    width: 26px;
+  }
+
+  /*
+   * El texto se SUMA, no se reparte.
+   *
+   * El overlay mide lo que mide el tejido, así que meterle una columna
+   * dentro dejaba el lienzo en una franja. Con la introducción abierta
+   * crece lo que ocupa ella, y el tejido se queda del mismo tamaño.
+   *
+   * Sólo fuera del iframe: embebido, el overlay no manda en su ancho —lo
+   * manda quien lo embebe— y a ese ancho la introducción ya va delante
+   * del lienzo, no al lado.
+   */
+  @media (min-width: 900px) {
+    body:not(.embedded) .overlay--con-intro {
+      width: min(
+        calc(min(43vw, 60vh + 19px) + var(--intro-ancho) + 26px),
+        calc(100vw - 28px)
+      );
+    }
+  }
+
+  .intro-panel__texto {
+    width: var(--intro-ancho);
+    padding: 52px 26px 26px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+  .intro-panel--cerrada .intro-panel__texto {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-panel__titulo {
+    margin: 0 0 22px;
+    font-size: clamp(26px, 3.4vw, 40px);
+    line-height: 1.02;
+    font-weight: 400;
+    font-variation-settings: 'EXPO' -100;
+    text-transform: uppercase;
+  }
+  .intro-panel__texto p {
+    margin: 0 0 15px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(234,230,219,0.86);
+  }
+  .intro-panel__texto p:last-child { margin-bottom: 0; }
+
+  /* La pestaña vertical, entre el lienzo y el texto. */
+  .intro-panel__tab {
+    flex: 0 0 auto;
+    width: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(234,230,219,0.7);
+    transition: color 0.2s;
+  }
+  .intro-panel__tab:hover { color: var(--sacbe); }
+  .intro-panel__tab-texto {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .intro-panel__tab-flecha {
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .intro-panel--cerrada .intro-panel__tab-flecha {
+    transform: rotate(180deg);
+  }
+
+  /* Estrecho: el texto se pone delante del lienzo. */
+  @media (max-width: 899px) {
+    /*
+     * Empieza por debajo de la fila de controles, no en el borde: el
+     * botón de información tiene que seguir a la vista para poder quitar
+     * el texto, y es el mismo que lo trae de vuelta. Taparlo dejaría la
+     * introducción sin salida.
+     */
+    .intro-panel {
+      position: absolute;
+      inset: 46px 0 0;
+      width: auto;
+      background: var(--dark);
+      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .intro-panel--cerrada { width: auto; }
+    .intro-panel__tab { display: none; }
+    .intro-panel__texto {
+      width: auto;
+      padding: 16px 22px 22px;
+    }
+    .intro-panel--cerrada {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+    .intro-panel--cerrada .intro-panel__texto { opacity: 1; }
   }
 
   /* ——— Modo embedded (dentro de iframe en WordPress) ——— */
@@ -604,12 +763,41 @@
     <button class="frame__share" id="btn-share" data-action="share" aria-label="Compartir">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
     </button>
+    <button class="frame__info" id="btn-info" aria-label="Qué es el tejido digital" aria-expanded="true" aria-controls="intro-panel">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 16v-5"/><path d="M12 8h.01"/>
+      </svg>
+    </button>
     <button class="frame__close" id="btn-close" aria-label="Cerrar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
       </svg>
     </button>
   </div>
+
+  <!--
+    La introducción.
+
+    Va dentro del juguetico y no en la página que lo embebe porque explica
+    esta herramienta, no el museo: si mañana se abre suelta o la embebe
+    otro sitio, la explicación viaja con ella. Y el botón que la trae de
+    vuelta tiene que estar junto al aspa, que también es de aquí.
+  -->
+  <aside class="intro-panel" id="intro-panel" aria-labelledby="intro-panel-titulo">
+
+    <button class="intro-panel__tab" id="intro-panel-tab" aria-expanded="true" aria-controls="intro-panel">
+      <span class="intro-panel__tab-texto">Ver introducción</span>
+      <svg class="intro-panel__tab-flecha" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+
+    <div class="intro-panel__texto">
+      <h2 class="intro-panel__titulo" id="intro-panel-titulo">El tejido digital</h2>
+      <p>El MuTex invita a todos sus visitantes a interactuar con el Tejido Digital.</p>
+      <p>Esta interfaz nace de una reflexión sobre las formas compartidas de creación en la iconografía textil de los pueblos indígenas de Guatemala. Así como en los huipiles los motivos forman parte de repertorios transmitidos, recreados y reinterpretados a lo largo del tiempo, esta herramienta propone un espacio de acceso abierto para combinarlos, modificarlos y producir nuevas imágenes, prolongando esa lógica de circulación y creación.</p>
+      <p>Se trata de una herramienta lúdica que permite construir imágenes en píxeles, siguiendo la lógica del tejido sobre una urdimbre. A través de ella pueden reconstruirse motivos tradicionales de los huipiles de Guatemala, pero también crearse nuevas iconografías para entrehilar el pasado con el futuro.</p>
+    </div>
+
+  </aside>
 
 </div>
 
@@ -997,6 +1185,29 @@
     document.getElementById('modal-share').hidden = false;
   });
 
+  // ——— La introducción ———
+  //
+  // Se abre con el juguetico, siempre: es lo primero que cuenta qué es
+  // esto. Se quita con el botón de información o con la pestaña, y los
+  // dos la traen de vuelta.
+  var intro = document.getElementById('intro-panel');
+  var btnInfo = document.getElementById('btn-info');
+  document.getElementById('overlay').classList.add('overlay--con-intro');
+
+  function mostrarIntro(abierta) {
+    intro.classList.toggle('intro-panel--cerrada', !abierta);
+    document.getElementById('overlay').classList.toggle('overlay--con-intro', abierta);
+    btnInfo.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    document.getElementById('intro-panel-tab').setAttribute('aria-expanded', abierta ? 'true' : 'false');
+  }
+
+  function alternarIntro() {
+    mostrarIntro(intro.classList.contains('intro-panel--cerrada'));
+  }
+
+  btnInfo.addEventListener('click', alternarIntro);
+  document.getElementById('intro-panel-tab').addEventListener('click', alternarIntro);
+
   // Cerrar overlay
   document.getElementById('btn-close').addEventListener('click', function () {
     document.getElementById('overlay').classList.add('collapsed');
@@ -1004,6 +1215,7 @@
   });
   document.getElementById('bookmark').addEventListener('click', function () {
     document.getElementById('overlay').classList.remove('collapsed');
+    mostrarIntro(true);
   });
 
   // Escuchar mensajes del host
@@ -1011,6 +1223,7 @@
     window.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'juguetico:open') {
         document.getElementById('overlay').classList.remove('collapsed');
+        mostrarIntro(true);
       }
     });
     postToHost('juguetico:ready');
