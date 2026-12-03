@@ -715,17 +715,26 @@
   }
 
   /* ——— Responsive mobile ——— */
+  /*
+   * El diseño de celular.
+   *
+   * Va atado al modo completo y no sólo al ancho: embebido, el panel
+   * del sitio mide 504 px cuando el texto está recogido, por debajo de
+   * estos 640, y el juguetico se creía en un teléfono. Al abrir el
+   * texto el panel cruzaba el umbral y cambiaba de maquetación entera
+   * a mitad de la animación: ésa era la causa de los saltos del tejido.
+   */
   @media (max-width: 640px) {
-    .bookmark {
+    body.modo-completo .bookmark {
       top: auto; bottom: 0; left: 0; right: 0;
       width: auto; height: 44px;
     }
-    .bookmark__text {
+    body.modo-completo .bookmark__text {
       writing-mode: horizontal-tb;
       transform: none;
       font-size: 11px;
     }
-    .overlay {
+    body.modo-completo .overlay {
       top: 0; bottom: 0; left: 0; right: 0;
       width: auto;
       z-index: 70;
@@ -733,41 +742,41 @@
       transform: translateY(0);
       transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .overlay.collapsed {
+    body.modo-completo .overlay.collapsed {
       transform: translateY(100%);
       padding: 12px 12px calc(8px + env(safe-area-inset-bottom, 0px));
       overflow: visible;
       transition: transform 0.45s cubic-bezier(0.7, 0, 0.84, 0);
     }
-    .overlay .sidebar,
-    .overlay .canvas-area,
-    .overlay .frame__close,
-    .overlay .frame__share {
+    body.modo-completo .overlay .sidebar,
+    body.modo-completo .overlay .canvas-area,
+    body.modo-completo .overlay .frame__close,
+    body.modo-completo .overlay .frame__share {
       transform: translateY(0);
     }
-    .overlay.collapsed .sidebar,
-    .overlay.collapsed .canvas-area,
-    .overlay.collapsed .frame__close,
-    .overlay.collapsed .frame__share {
+    body.modo-completo .overlay.collapsed .sidebar,
+    body.modo-completo .overlay.collapsed .canvas-area,
+    body.modo-completo .overlay.collapsed .frame__close,
+    body.modo-completo .overlay.collapsed .frame__share {
       transform: translateY(30px);
     }
-    .overlay .side-btn {
+    body.modo-completo .overlay .side-btn {
       transform: translateX(0) scale(1);
     }
-    .overlay.collapsed .side-btn {
+    body.modo-completo .overlay.collapsed .side-btn {
       transform: translateX(0) scale(0.9);
     }
-    .sidebar {
+    body.modo-completo .sidebar {
       left: 18px;
       top: 12px;
       bottom: 12px;
       gap: 10px;
       padding: 0;
     }
-    .side-btn {
+    body.modo-completo .side-btn {
       width: 34px; height: 34px;
     }
-    .canvas-area {
+    body.modo-completo .canvas-area {
       margin: 0;
       flex: 1;
       min-height: 0;
@@ -779,25 +788,25 @@
      * 10 px del bloque de arriba mientras el aspa bajaba a 6, y entre
      * los dos se notaba el escalón.
      */
-    .frame__close {
+    body.modo-completo .frame__close {
       top: 6px; right: 6px;
     }
-    .frame__info {
+    body.modo-completo .frame__info {
       top: 6px; right: 40px;
     }
-    .frame__share {
+    body.modo-completo .frame__share {
       top: 6px; right: 74px;
     }
-    .popover {
+    body.modo-completo .popover {
       left: 62px;
     }
-    .side-btn svg {
+    body.modo-completo .side-btn svg {
       width: 16px; height: 16px;
     }
-    .canvas-hint span {
+    body.modo-completo .canvas-hint span {
       font-size: 19px;
     }
-    .canvas-hint small {
+    body.modo-completo .canvas-hint small {
       font-size: 14px;
       max-width: 280px;
     }
