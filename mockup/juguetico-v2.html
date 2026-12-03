@@ -1219,8 +1219,21 @@
     if (!e.target.closest('.popover') && !e.target.closest('.side-btn')) closeAllPopovers();
   });
 
-  // Re-renderizar al redimensionar (sin cambiar el grid para preservar dibujo)
-  new ResizeObserver(function () { render(); }).observe(document.querySelector('.canvas-area'));
+  /*
+   * Al cambiar de tamaño, rehacer la rejilla y volver a pintar.
+   *
+   * Antes sólo se repintaba, para no perder el dibujo. Pero fitGrid()
+   * copia lo que ya estaba pintado en la rejilla nueva, así que no hay
+   * nada que perder, y sin él los rombos conservan el número de filas y
+   * columnas del primer cálculo: el viewBox se estira sobre el ancho
+   * nuevo y salen deformes. Se veía al abrir y cerrar la introducción,
+   * que es cuando el lienzo cambia de ancho, y también al redimensionar
+   * la ventana.
+   */
+  new ResizeObserver(function () {
+    fitGrid();
+    render();
+  }).observe(document.querySelector('.canvas-area'));
 
   // Paletas
   var paletteMap = {
