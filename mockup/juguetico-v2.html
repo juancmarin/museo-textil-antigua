@@ -311,12 +311,15 @@
     align-items: center;
   }
   .popover[hidden] { display: none; }
+  /* La flecha apunta al botón: su altura la pone el propio globo al
+     abrirse, porque depende de dónde quedó. */
   .popover::before {
     content: '';
     position: absolute;
     left: -6px;
-    top: 14px;
+    top: var(--globo-flecha, 14px);
     width: 12px; height: 12px;
+    margin-top: -6px;
     background: #fff;
     transform: rotate(45deg);
   }
@@ -978,14 +981,14 @@
     </button>
 
     <!-- Popovers -->
-    <div class="popover" id="pop-palette" hidden style="top: 50px;">
+    <div class="popover" id="pop-palette" hidden>
       <button class="swatch active" data-pal="1" style="background: var(--sacbe)"></button>
       <button class="swatch" data-pal="2" style="background: var(--magenta)"></button>
       <button class="swatch" data-pal="3" style="background: var(--durazno)"></button>
       <button class="swatch" data-pal="4" style="background: var(--cian)"></button>
     </div>
 
-    <div class="popover" id="pop-download" hidden style="top: 400px;">
+    <div class="popover" id="pop-download" hidden>
       <button class="dl-btn" id="dl-jpg">
         <svg width="16" height="16" viewBox="0 0 24 24" style="margin-right:6px;vertical-align:-3px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg>JPG
       </button>
@@ -1233,25 +1236,43 @@
     document.querySelectorAll('.side-btn').forEach(function(b){ b.removeAttribute('data-open'); });
     openPop = null;
   }
+  /*
+   * DÓNDE SE PONE EL GLOBO DE UN BOTÓN
+   *
+   * Al lado del botón que lo abrió y a su misma altura, en celular y en
+   * escritorio: la fila de herramientas está en columna en los dos
+   * sitios, así que la cuenta es la misma y no hay dos caminos.
+   *
+   * Antes había uno para cada uno, y el de celular se elegía por el
+   * ancho de la ventana. Dentro del sitio del museo eso contaba mal: el
+   * Juguetico va en un marco estrecho aunque la pantalla sea grande, se
+   * creía en un teléfono y colocaba el globo como si las herramientas
+   * estuvieran en fila. Quedaba suelto, lejos del botón.
+   *
+   * El globo se mide con él ya visible, porque uno escondido mide cero.
+   * Si no cabe centrado se arrima al borde que toque, y la flecha se
+   * queda igual apuntando al botón: por eso va calculada y no fija.
+   */
   function togglePop(id, btn) {
     if (openPop === id) { closeAllPopovers(); return; }
     closeAllPopovers();
+
     var pop = document.getElementById(id);
-    var isMobile = window.innerWidth <= 640;
-    if (isMobile) {
-      var sidebar = btn.closest('.sidebar');
-      var btnRect = btn.getBoundingClientRect();
-      var sidebarRect = sidebar.getBoundingClientRect();
-      var btnLeft = btnRect.left - sidebarRect.left + btnRect.width / 2;
-      pop.style.top = '';
-      pop.style.left = Math.max(8, btnLeft - pop.offsetWidth / 2) + 'px';
-    } else {
-      var sidebar = btn.closest('.sidebar');
-      var btnTop = btn.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
-      pop.style.top = btnTop + 'px';
-      pop.style.left = '';
-    }
+    var sidebar = btn.closest('.sidebar');
+
     pop.hidden = false;
+
+    var cajaBarra = sidebar.getBoundingClientRect();
+    var cajaBoton = btn.getBoundingClientRect();
+    var centro = cajaBoton.top + cajaBoton.height / 2 - cajaBarra.top;
+    var alto = pop.offsetHeight;
+    var tope = Math.max(0, cajaBarra.height - alto);
+    var arriba = Math.min(Math.max(0, centro - alto / 2), tope);
+
+    pop.style.top = arriba + 'px';
+    pop.style.left = '';
+    pop.style.setProperty('--globo-flecha', (centro - arriba) + 'px');
+
     btn.setAttribute('data-open', 'true');
     openPop = id;
   }
